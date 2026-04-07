@@ -1,0 +1,76 @@
+{% extends 'store/base.html' %}
+{% block title %}Used Books — Admin{% endblock %}
+
+{% block content %}
+<h4 class="fw-bold mb-4">
+    <i class="fas fa-book-reader me-2" style="color:#8b4513"></i>Used Books — Approval Panel
+</h4>
+
+<div class="card p-3">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th><th>Image</th><th>Title</th><th>Seller</th>
+                <th>Price</th><th>Condition</th><th>Status</th><th>Date</th><th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in used_books %}
+            <tr>
+                <td>{{ book.id }}</td>
+                <td>
+                    {% if book.image %}
+                        <img src="{{ book.image.url }}" width="45" height="55"
+                             style="object-fit:cover; border-radius:4px;">
+                    {% else %}
+                        <i class="fas fa-book fa-2x text-muted"></i>
+                    {% endif %}
+                </td>
+                <td class="fw-semibold">{{ book.title }}</td>
+                <td>{{ book.seller.username }}</td>
+                <td>₹{{ book.price }}</td>
+                <td>
+                    <span class="badge
+                        {% if book.condition == 'New' %}bg-success
+                        {% elif book.condition == 'Good' %}bg-warning text-dark
+                        {% else %}bg-secondary{% endif %}">
+                        {{ book.condition }}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge
+                        {% if book.status == 'Approved' %}bg-success
+                        {% elif book.status == 'Rejected' %}bg-danger
+                        {% elif book.status == 'Sold' %}bg-secondary
+                        {% else %}bg-warning text-dark{% endif %}">
+                        {{ book.status }}
+                    </span>
+                </td>
+                <td>{{ book.created_at|date:"d M Y" }}</td>
+                <td>
+                    {% if book.status == 'Pending' %}
+                    <a href="{% url 'admin_approve_used_book' book.pk %}"
+                       class="btn btn-sm btn-success me-1"
+                       onclick="return confirm('Approve this listing?')">
+                        <i class="fas fa-check"></i>
+                    </a>
+                    <a href="{% url 'admin_reject_used_book' book.pk %}"
+                       class="btn btn-sm btn-danger"
+                       onclick="return confirm('Reject this listing?')">
+                        <i class="fas fa-times"></i>
+                    </a>
+                    {% else %}
+                        <span class="text-muted small">—</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="9" class="text-center text-muted">No used book listings yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary mt-3">
+    <i class="fas fa-arrow-left me-1"></i>Back
+</a>
+{% endblock %}

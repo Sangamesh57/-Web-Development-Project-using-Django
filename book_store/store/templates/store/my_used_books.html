@@ -1,0 +1,72 @@
+{% extends 'store/base.html' %}
+{% block title %}My Listings — BookStore{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold">
+        <i class="fas fa-list me-2" style="color:#8b4513"></i>My Book Listings
+    </h4>
+    <a href="{% url 'sell_used_book' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i>Add New
+    </a>
+</div>
+
+{% if my_books %}
+<div class="card p-3">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Title</th><th>Author</th><th>Price</th>
+                <th>Condition</th><th>Status</th><th>Date</th><th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in my_books %}
+            <tr>
+                <td class="fw-semibold">{{ book.title }}</td>
+                <td>{{ book.author }}</td>
+                <td>₹{{ book.price }}</td>
+                <td>
+                    <span class="badge
+                        {% if book.condition == 'New' %}bg-success
+                        {% elif book.condition == 'Good' %}bg-warning text-dark
+                        {% else %}bg-secondary{% endif %}">
+                        {{ book.condition }}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge
+                        {% if book.status == 'Approved' %}bg-success
+                        {% elif book.status == 'Rejected' %}bg-danger
+                        {% elif book.status == 'Sold' %}bg-secondary
+                        {% else %}bg-warning text-dark{% endif %}">
+                        {{ book.status }}
+                    </span>
+                </td>
+                <td>{{ book.created_at|date:"d M Y" }}</td>
+                <td>
+                    {% if book.status == 'Pending' %}
+                    <a href="{% url 'delete_used_book' book.pk %}"
+                       class="btn btn-sm btn-outline-danger"
+                       onclick="return confirm('Delete this listing?')">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                    {% else %}
+                        <span class="text-muted small">—</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="text-center mt-5">
+    <i class="fas fa-book fa-5x text-muted mb-3"></i>
+    <h5 class="text-muted">You haven't listed any books yet</h5>
+    <a href="{% url 'sell_used_book' %}" class="btn btn-primary mt-3">
+        List Your First Book
+    </a>
+</div>
+{% endif %}
+{% endblock %}
